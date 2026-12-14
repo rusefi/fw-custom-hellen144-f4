@@ -12,4 +12,7 @@ uint16_t[VE_LOAD_COUNT x VE_RPM_COUNT] autoscale veRearTableHits;;"", 1, 0, 0, 6
 float[CLT_IDLE_TABLE_CLT_SIZE] cltIdleBaseTableTmp;;"%", 1, 0, 0, 100, 2, noMsqSave,controllerPriority
 float[CLT_IDLE_TABLE_CLT_SIZE] cltIdleBaseTableDelta;;"%", 1, 0, -100, 100, 2, noMsqSave,controllerPriority
 uint16_t[CLT_IDLE_TABLE_CLT_SIZE] cltIdleBaseTableHits;;"", 1, 0, 0, 65535, 0, noMsqSave,controllerPriority
+
+! DP-113 learning run result per VE cell: 0 not in run, 1 not reached, 2 reached but not learned, 3 learned
+uint8_t[VE_LOAD_COUNT x VE_RPM_COUNT] learnRunCellStatus;;"", 1, 0, 0, 3, 0, noMsqSave,controllerPriority
 end_struct

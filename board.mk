@@ -11,6 +11,7 @@ else
                 $(BOARD_DIR)/board_uds.cpp \
                 $(BOARD_DIR)/board_autotune.cpp \
                 $(BOARD_DIR)/board_atIdleBase.cpp \
+                $(BOARD_DIR)/board_learn_run.cpp \
                 $(BOARD_DIR)/board_page3.cpp
 endif
 

@@ -37,6 +37,7 @@ Prefer implementing custom behavior in the root through existing board hooks.
 | `board_etb_control.cpp`, `.h` | Ride modes, engine braking, speed limiting, and electronic throttle (ETB) target slew limits. |
 | `board_etb_maps.cpp`, `.h` | Pedal-to-throttle table selection via `pedal2TpsProvider()` and map defaults. |
 | `board_instant_accel_shot.cpp`, `.h` | Instant acceleration fuel pulses and fast periodic callback. |
+| `board_learn_run.cpp`, `.h` | Automated VE autotune learning run on an eddy current dyno (DP-113): per-column RPM sweeps, TS start/abort commands, throttle override via `boardAdjustEtbTargetFinal()`, virtual pedal, abort limits, per-cell result on page 4. |
 | `board_uds.cpp`, `.h` | UDS diagnostics over CAN/ISO-TP, data identifiers, VIN writes, and reset/programming requests. |
 | `board_config.txt` | Custom persistent configuration fields, tables, dimensions, units, scales, and limits. |
 | `board_engine_configuration.txt` | Board additions to engine configuration. |

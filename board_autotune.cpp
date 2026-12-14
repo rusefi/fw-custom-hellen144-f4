@@ -6,6 +6,7 @@
 #include "board_types.h"
 #include "board_autotune.h"
 #include "board_page3.h"
+#include "board_learn_run.h"
 
 AutotuneState autotuneState;
 
@@ -84,6 +85,10 @@ void AutotuneState::evaluateNewVECellValue(size_t idx) {
 
 	averageWeighting(m_front, proposedVEValues.frontCellSelection);
 	averageWeighting(m_rear,  proposedVEValues.rearCellSelection);
+
+	// Counted before the guard rails and deadband in averageWeighting(): the cell was measured
+	// with valid conditions, whether or not its value had to change. Both tables share their bins.
+	learnRun.onValidSample(autotuneSample.frontCellSelection);
 
 	return;
 }
@@ -492,6 +497,8 @@ void AutotuneState::prepareFetchData() {
 	copyTable(boardTableLivedataOutput.veRearTableTmp,   m_rear.veTable);
 	copyTable(boardTableLivedataOutput.veRearTableDelta, m_rear.veTableDelta);
 	copyTable(boardTableLivedataOutput.veRearTableHits,  m_rear.hitCount);
+
+	learnRun.fillCellStatus(boardTableLivedataOutput.learnRunCellStatus);
 
 	m_pageRefreshPending = true;
 

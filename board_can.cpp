@@ -15,6 +15,7 @@
 #include "board_config.h"
 #include "board_autotune.h"
 #include "board_atIdleBase.h"
+#include "board_learn_run.h"
 #include "cruise_control.h"
 #include "electronic_throttle.h"
 #include "error_handling.h"
@@ -361,6 +362,8 @@ float boardCruiseSetpointRampRate() {
 }
 
 void boardPeriodicSlow() {
+	learnRun.update();
+
 	bool jssDown        = isJssDown();
 	uint8_t currentGear = calculateHarleyGearIndex();
 	bool isNeutral      = currentGear == 0;
@@ -964,6 +967,8 @@ void boardProcessCanRx(size_t busIndex, const CANRxFrame& frame, efitick_t nowNt
 			bool cfcRunning = !cfcUserForceOn && cfcPin.getLogicValue();
 			if(!cfcRunning || config->cfcDisableWhenEngineStopped) {
 				if(frame.data8[0] == 0x00) {
+					// Before the autotune shutdown, which stops the autotune the run may have started
+					learnRun.requestAbort(LearnRunAbortReason::Shutdown);
 					autotuneState.onShutdown();
 					atIdleBaseState.onShutdown();
 				}
@@ -1028,6 +1033,9 @@ void boardProcessCanRx(size_t busIndex, const CANRxFrame& frame, efitick_t nowNt
 		harleyIgnitionOffRequestedPrev = harleyIgnitionOffRequested;
 		harleyIgnitionOnRequestedPrev = harleyIgnitionOnRequested;
 		bool rightHandBrake = frame.data8[5] & 0x40;
+		if (rightHandBrake) {
+			learnRun.requestAbort(LearnRunAbortReason::HandBrake);
+		}
 		if (getCCStatus() == CruiseControlStatus::Enabled && rightHandBrake) {
 			setCCStatus(CruiseControlStatus::Standby);
 		}
@@ -1189,6 +1197,9 @@ void boardProcessCanRx(size_t busIndex, const CANRxFrame& frame, efitick_t nowNt
 		uint8_t clutchState = frame.data8[3] & 0x30;
 		bool clutchEngagedLight = clutchState == 0x20;
 		bool clutchEngagedStrong = clutchState == 0x30;
+		if (clutchEngagedLight || clutchEngagedStrong) {
+			learnRun.requestAbort(LearnRunAbortReason::Clutch);
+		}
 		if (getCCStatus() == CruiseControlStatus::Enabled && (clutchEngagedLight || clutchEngagedStrong)) {
 			setCCStatus(CruiseControlStatus::Standby);
 		}
@@ -1199,6 +1210,9 @@ void boardProcessCanRx(size_t busIndex, const CANRxFrame& frame, efitick_t nowNt
 		uint16_t footBrakeValue = (static_cast<uint16_t>(frame.data8[2]) << 8) | frame.data8[3];
 
 		bool footBrakeEngaged = footBrakeValue > config->ccFootBrakeDisengageThreshold;
+		if (footBrakeEngaged) {
+			learnRun.requestAbort(LearnRunAbortReason::FootBrake);
+		}
 		if (getCCStatus() == CruiseControlStatus::Enabled && footBrakeEngaged) {
 			setCCStatus(CruiseControlStatus::Standby);
 		}

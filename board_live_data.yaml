@@ -14,3 +14,7 @@ Usages:
   - name: board_actuator_state
     java: BoardActuatorState.java
     input_folder: ../../..
+
+  - name: board_learn_run_state
+    java: BoardLearnRunState.java
+    input_folder: ../../..

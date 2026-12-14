@@ -1,0 +1,15 @@
+struct_no_prefix board_learn_run_state_s
+	bit learnRunActive;Learn run: active
+	uint8_t learnRunState;Learn run: state (0 idle, 1 returning, 2 sweeping, 3 finished, 4 aborted);"", 1, 0, 0, 4, 0
+	uint8_t learnRunAbortReason;Learn run: abort/refusal reason of the last end (LearnRunAbortReason), kept until the next start;"", 1, 0, 0, 21, 0
+	uint8_t learnRunEndCount;Learn run: counts every end or refused start (wraps), so a repeated reason is noticed;"", 1, 0, 0, 255, 0
+	uint8_t learnRunColumn;Learn run: VE load column (1-based, 0 = none);"", 1, 0, 0, 255, 0
+	uint8_t learnRunColumnLearned;Learn run: learned cells of the column;"", 1, 0, 0, 255, 0
+	uint8_t learnRunProgress;Learn run: learned cells;"%", 1, 0, 0, 100, 0
+	uint8_t learnRunSweep;Learn run: sweep of the column (1-based, 0 = none);"", 1, 0, 0, 255, 0
+	uint16_t autoscale learnRunTargetTps;Learn run: target TPS;"%", 0.1, 0, 0, 100, 1
+	uint16_t learnRunSweepPeakRpm;Learn run: highest RPM of the sweep;"RPM", 1, 0, 0, 18000, 0
+	uint16_t learnRunCellsTotal;Learn run: cells in run;"", 1, 0, 0, 65535, 0
+	uint16_t learnRunCellsLearned;Learn run: cells learned;"", 1, 0, 0, 65535, 0
+	uint16_t learnRunCellsReached;Learn run: cells reached, not learned;"", 1, 0, 0, 65535, 0
+end_struct

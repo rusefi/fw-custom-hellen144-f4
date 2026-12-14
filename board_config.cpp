@@ -3,6 +3,7 @@
 #include "board_can.h"
 #include "board_config.h"
 #include "board_autotune.h"
+#include "board_learn_run.h"
 #include "board_atIdleBase.h"
 #include "board_types.h"
 
@@ -280,6 +281,24 @@ void boardDefaultConfiguration() {
 	config->autotuneMaxAbsoluteChange = 50.0f;
 	config->autotuneMaxPercentageChange = 50.0f;
 
+	// Autotune learning run (dyno only, DP-113)
+	config->learnRunEnabled = false;
+	config->learnRunMinTps = 5;
+	config->learnRunMaxTps = 100;
+	config->learnRunMinRpm = 1500;
+	config->learnRunMaxRpm = 5500;
+	config->learnRunCellWeight = 50.0f; // ~0.25 s at the cell centre, a sweep passes each cell quickly
+	config->learnRunReturnTps = 0;
+	config->learnRunStallTime = 4;
+	config->learnRunMaxSweeps = 3;
+	config->learnRunReturnTimeout = 30;
+	config->learnRunAbortRpm = 5800;
+	config->learnRunAbortEts = 150;
+	config->learnRunAbortAfr = 16.0f;
+	config->learnRunLimitTime = 500;
+	config->learnRunMaxTpsError = 5;
+	config->learnRunMaxPedal = 5;
+
 	// Idle base autotune conditions
 	config->atIdleBaseMinRpm = 700;
 	config->atIdleBaseMinClt = 40;
@@ -326,6 +345,15 @@ void boardDefaultConfiguration() {
 }
 
 static void boardSanitizeConfig() {
+	// Autotune learning run
+	if (config->learnRunMaxTps < config->learnRunMinTps) {
+		config->learnRunMaxTps = config->learnRunMinTps;
+	}
+
+	if (config->learnRunMaxRpm < config->learnRunMinRpm) {
+		config->learnRunMaxRpm = config->learnRunMinRpm;
+	}
+
 	// CFC
 	if (config->cfcHighSpeedThreshold < config->cfcLowSpeedThreshold) {
 		config->cfcHighSpeedThreshold = config->cfcLowSpeedThreshold;
@@ -892,6 +920,12 @@ void boardHandleTsCommand(uint16_t subsystem, uint16_t index) {
 			break;
 		case 0x18:
 			autotuneState.resetUntrackedData();
+			break;
+		case 0x19:
+			learnRun.requestStart();
+			break;
+		case 0x1A:
+			learnRun.requestAbort(LearnRunAbortReason::UserCommand);
 			break;
 		default:
 			break;
